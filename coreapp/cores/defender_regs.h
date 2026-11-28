@@ -9,6 +9,8 @@
 #define DEF_STATUS      0x0A4          // b0 in reset, b1 held (Freeze)
 #define DEF_ST_HELD     0x02
 #define DEF_FRAMES      0x0A8          // 16 bit
+#define DEF_PAD1        0x0F8          // 16 bit, low byte first: the USB pad of player 1 (def_inputs: b0 fire, b1 thrust, b2 smart bomb, b3 hyperspace,
+#define DEF_PAD2        0x0FA          //   b4 reverse, b5 up, b6 down, b7 left, b8 right, b9 start 1, b10 start 2, b11 coin)
 #define DEF_FB_LATEST   0x0C0
 #define DEF_FRAME_SEQ   0x0C1
 #define DEF_FB_BASE     0x0C4

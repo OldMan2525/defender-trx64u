@@ -11,6 +11,8 @@
 --   0A2 WBADD    RW   added to the download address bits 15:8 (the app places each image through the 8 KB BASIC aperture)
 --   0A4 STATUS   R    b0 machine in reset, b1 halted
 --   0A8-0A9 FRAMES    R   frame counter (low 16 bits)
+--   0F8-0F9 PAD1, 0FA-0FB PAD2  RW  the USB pad of player 1 / 2 (the app's pad service, low byte first): b0 fire, b1 thrust, b2 smart bomb,
+--                     b3 hyperspace, b4 reverse, b5 up, b6 down, b7 left, b8 right, b9 start 1, b10 start 2, b11 coin (def_inputs)
 --   0C0 FB_LATEST R   b7 valid, b1:0 the buffer of the newest complete frame
 --   0C1 FRAME_SEQ R   8 bit counter that changes with every complete frame
 --   0C2-0C3 FB_OVERRUNS R
@@ -43,6 +45,8 @@ entity def_regs is
     ctrl     : out std_logic_vector(7 downto 0);
     cfg      : out std_logic_vector(7 downto 0);
     wbadd    : out std_logic_vector(7 downto 0);
+    pad1     : out std_logic_vector(15 downto 0);
+    pad2     : out std_logic_vector(15 downto 0);
     fb_base  : out std_logic_vector(31 downto 0);
     fb_stride : out std_logic_vector(31 downto 0);
     status   : in  std_logic_vector(7 downto 0);
@@ -57,6 +61,7 @@ architecture rtl of def_regs is
   signal ctrl_r   : std_logic_vector(7 downto 0) := x"00";
   signal cfg_r    : std_logic_vector(7 downto 0) := (others => '0');
   signal wba_r    : std_logic_vector(7 downto 0) := (others => '0');
+  signal pad1_r, pad2_r : std_logic_vector(15 downto 0) := (others => '0');
   signal base_r   : std_logic_vector(31 downto 0) := x"01D00000";
   signal stride_r : std_logic_vector(31 downto 0) := x"00100000";
   signal irq_en   : std_logic_vector(7 downto 0) := (others => '0');
@@ -84,6 +89,8 @@ begin
   ctrl    <= ctrl_r;
   cfg   <= cfg_r;
   wbadd <= wba_r;
+  pad1  <= pad1_r;
+  pad2  <= pad2_r;
   fb_base <= base_r;
   fb_stride <= stride_r;
   ack   <= ack_r;
@@ -112,6 +119,10 @@ begin
           when x"0A0" => ctrl_r <= wdata;
           when x"0A1" => cfg_r <= wdata;
           when x"0A2" => wba_r <= wdata;
+          when x"0F8" => pad1_r(7 downto 0) <= wdata;
+          when x"0F9" => pad1_r(15 downto 8) <= wdata;
+          when x"0FA" => pad2_r(7 downto 0) <= wdata;
+          when x"0FB" => pad2_r(15 downto 8) <= wdata;
           when x"0C4" => base_r(7 downto 0) <= wdata;
           when x"0C5" => base_r(15 downto 8) <= wdata;
           when x"0C6" => base_r(23 downto 16) <= wdata;
@@ -154,6 +165,10 @@ begin
           when x"0A4" => q <= s_q;
           when x"0A8" => q <= f_q(7 downto 0);
           when x"0A9" => q <= f_q(15 downto 8);
+          when x"0F8" => q <= pad1_r(7 downto 0);
+          when x"0F9" => q <= pad1_r(15 downto 8);
+          when x"0FA" => q <= pad2_r(7 downto 0);
+          when x"0FB" => q <= pad2_r(15 downto 8);
           when x"0C0" => q <= l_q;
           when x"0C1" => q <= n_q;
           when x"0C2" => q <= o_q(7 downto 0);

@@ -70,8 +70,11 @@ architecture rtl of def_core is
   signal ctrl, ctrl_s1, ctrl_s2 : std_logic_vector(7 downto 0) := (others => '0');
   signal cfg, cfg_s1, cfg_s2    : std_logic_vector(7 downto 0) := (others => '0');
   signal wba, wba_s1, wba_s2    : std_logic_vector(7 downto 0) := (others => '0');
+  signal pd1, pd1_s1, pd1_s2, pd2, pd2_s1, pd2_s2 : std_logic_vector(15 downto 0) := (others => '0');
+  signal frame_tick             : std_logic := '0';
   signal vm_s1, vm_s2           : std_logic_vector(1 downto 0) := (others => '0');
   attribute ASYNC_REG of ctrl_s1, ctrl_s2, cfg_s1, cfg_s2, wba_s1, wba_s2, vm_s1, vm_s2 : signal is "TRUE";
+  attribute ASYNC_REG of pd1_s1, pd1_s2, pd2_s1, pd2_s2 : signal is "TRUE";
 
   signal rst_m, rst_q           : std_logic := '1';
   signal hold_q                 : std_logic := '0';
@@ -108,13 +111,16 @@ begin
       ctrl_s1 <= ctrl; ctrl_s2 <= ctrl_s1;
       cfg_s1  <= cfg;  cfg_s2  <= cfg_s1;
       wba_s1  <= wba;  wba_s2  <= wba_s1;
+      pd1_s1  <= pd1;  pd1_s2  <= pd1_s1;
+      pd2_s1  <= pd2;  pd2_s2  <= pd2_s1;
       vm_s1   <= sysmode; vm_s2  <= vm_s1;
       rst_q  <= rst_m;
       hold_q <= halt_req or ctrl_s2(1);
       if rst_q = '0' then seen_run <= '1'; end if;
       if ce_r = '1' then ce_cnt <= ce_cnt + 1; end if;
       vb_d <= vblank;
-      if vblank = '1' and vb_d = '0' then frames <= frames + 1; end if;
+      frame_tick <= '0';
+      if vblank = '1' and vb_d = '0' then frames <= frames + 1; frame_tick <= '1'; end if;
     end if;
   end process;
   rst_m <= sys_rst or reset_req or ctrl_s2(0);
@@ -128,7 +134,7 @@ begin
   nco : entity work.def_nco port map (clk => sys_clk, sysmode => vm_s2, ce_r => ce_r, ce_f => ce_f);
 
   inputs : entity work.def_inputs
-    port map (keys => keys, joy1 => joy1, joy2 => joy2, def_state => def_state,
+    port map (clk => sys_clk, frame => frame_tick, keys => keys, joy1 => joy1, joy2 => joy2, pad1 => pd1_s2, pad2 => pd2_s2, def_state => def_state,
               input0 => in0, input1 => in1, input2 => in2);
 
   machine : entity work.defender
@@ -195,7 +201,7 @@ begin
               rdata => cw_rdata, ack => cw_ack, irq => cw_irq, build => build, ddr_cal => ddr_cal,
               px_we => px_we, px_re => px_re, px_rdata => px_rdata,
               ev_vsync => px_ev_vsync, ev_flip => px_ev_flip, ev_frame => ev_frame,
-              ctrl => ctrl, cfg => cfg, wbadd => wba, fb_base => fb_base, fb_stride => fb_stride,
+              ctrl => ctrl, cfg => cfg, wbadd => wba, pad1 => pd1, pad2 => pd2, fb_base => fb_base, fb_stride => fb_stride,
               status => status, frames => std_logic_vector(frames),
               fb_latest => fb_latest, fb_seq => fb_seq, fb_over => fb_over);
 

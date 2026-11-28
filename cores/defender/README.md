@@ -18,6 +18,10 @@ not submitted upstream.
 SPACE / fire: fire. Joystick left/right: thrust that way (reverses first). `.` thrust, `,` reverse. A / Z or joystick up/down: up/down.
 B smart bomb, H hyperspace, 1 / 2 start, 5 or F7 coin, F1 advance, F3 auto up, F5 high-score reset.
 
+USB pads (two players; Map buttons, pad 1/2 in the menu remaps): A fire, B smart bomb, Y hyperspace, LB reverse, RB thrust,
+Start = start 1, Back = coin, stick or D-pad to move (left/right thrust that way, reversing first). Reverse from a direction is
+sent as repeated presses until the ship turns.
+
 ## Files
 | Path | What |
 |---|---|

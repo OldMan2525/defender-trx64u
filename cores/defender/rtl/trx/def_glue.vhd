@@ -96,7 +96,9 @@ begin
 end architecture;
 
 ----------------------------------------------------------------------------------------------
--- Inputs. keys[col*8 + row] is the C64 matrix, 1 = down; joy[0 up, 1 down, 2 left, 3 right, 4 fire].
+-- Inputs. keys[col*8 + row] is the C64 matrix, 1 = down; joy[0 up, 1 down, 2 left, 3 right, 4 fire]; pad1/pad2 the USB pads
+-- (written by the app's pad service, def_regs 0F8/0FA): b0 fire, b1 thrust, b2 smart bomb, b3 hyperspace, b4 reverse,
+-- b5 up, b6 down, b7 left, b8 right, b9 start 1, b10 start 2, b11 coin.
 -- Defender (defender.vhd):
 --   input0 (PIA ROM board port A): b0 auto up, b1 advance, b3 high score reset, b4 left coin
 --   input1 (PIA I/O port A): b0 fire, b1 thrust, b2 smart bomb, b3 hyperspace, b4 2 players, b5 1 player,
@@ -104,18 +106,23 @@ end architecture;
 --   input2 (PIA I/O port B): b0 up
 -- C64 keys (by keycap): SPACE fire, . thrust, , reverse, A up, Z down, B smart bomb, H hyperspace,
 --   1 start 1, 2 start 2, 5 or F7 coin, F1 advance, F3 auto up, F5 high score reset.
--- Joystick (port 1 or 2): up/down move, fire fires; left/right give thrust in that direction: when the
---   ship faces the other way the machine first gets reverse (MiSTer's "auto reverse" mode, the ship's
---   heading is the game's RAM byte $A0BB, defender_state).
+-- Directions (joystick in port 1 or 2, or a pad's left/right): thrust in that direction. While the ship faces the other way
+-- ($A0BB, defender_state) the machine gets reverse as pulses, 3 frames down and 3 up, until it faces the pushed way: the game takes
+-- a reverse on a press, and a press it missed (mid-turn, hyperspace) is pressed again instead of being held (the 'stuck' reverse of
+-- the first version). The reverse key and the pad's reverse button pass straight through.
 ----------------------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
 
 entity def_inputs is
   port (
+    clk       : in  std_logic;
+    frame     : in  std_logic;                          -- one clock per video frame
     keys      : in  std_logic_vector(63 downto 0);
     joy1      : in  std_logic_vector(4 downto 0);
     joy2      : in  std_logic_vector(4 downto 0);
+    pad1      : in  std_logic_vector(15 downto 0);      -- synchronised by the caller
+    pad2      : in  std_logic_vector(15 downto 0);
     def_state : in  std_logic;                          -- 1: the ship faces left ($A0BB = $FD)
     input0    : out std_logic_vector(7 downto 0);
     input1    : out std_logic_vector(7 downto 0);
@@ -125,10 +132,15 @@ end entity;
 
 architecture rtl of def_inputs is
   signal j : std_logic_vector(4 downto 0);
+  signal p : std_logic_vector(15 downto 0);
   signal k_fire, k_thrust, k_rev, k_up, k_down, k_bomb, k_hyper, k_s1, k_s2, k_coin, k_adv, k_auto, k_hsr : std_logic;
-  signal j_thrust, j_rev : std_logic;
+  signal d_left, d_right, d_up, d_down : std_logic;
+  signal d_thrust, d_against : std_logic;
+  signal pulse, active : std_logic := '0';
+  signal pcnt  : integer range 0 to 2 := 0;
 begin
   j <= joy1 or joy2;
+  p <= pad1 or pad2;
   k_fire   <= keys(60);                  -- SPACE
   k_thrust <= keys(44);                  -- .
   k_rev    <= keys(47);                  -- ,
@@ -142,13 +154,42 @@ begin
   k_adv    <= keys(4);                   -- F1
   k_auto   <= keys(5);                   -- F3
   k_hsr    <= keys(6);                   -- F5
-  -- the joystick: right thrusts when facing right, else reverses; left the mirror image
-  j_thrust <= (j(3) and not def_state) or (j(2) and def_state);
-  j_rev    <= (j(2) and not def_state) or (j(3) and def_state);
 
-  input0 <= "000" & k_coin & k_hsr & '0' & k_adv & k_auto;
-  input1 <= (j(1) or k_down) & (j_rev or k_rev) & k_s1 & k_s2 & k_hyper & k_bomb & (j_thrust or k_thrust) & (j(4) or k_fire);
-  input2 <= "0000000" & (j(0) or k_up);
+  d_left  <= j(2) or p(7);
+  d_right <= j(3) or p(8);
+  d_up    <= j(0) or p(5);
+  d_down  <= j(1) or p(6);
+  -- one direction only (both at once: neither)
+  d_thrust  <= (d_right and not d_left and not def_state) or (d_left and not d_right and def_state);
+  d_against <= (d_left and not d_right and not def_state) or (d_right and not d_left and def_state);
+
+  -- reverse pulses while pushing against the ship's heading: on at once, then 3 frames on / 3 frames off
+  process (clk)
+  begin
+    if rising_edge(clk) then
+      if d_against = '0' then
+        active <= '0';
+        pulse  <= '0';
+        pcnt   <= 0;
+      elsif active = '0' then
+        active <= '1';
+        pulse  <= '1';
+        pcnt   <= 0;
+      elsif frame = '1' then
+        if pcnt = 2 then
+          pcnt  <= 0;
+          pulse <= not pulse;
+        else
+          pcnt <= pcnt + 1;
+        end if;
+      end if;
+    end if;
+  end process;
+
+  input0 <= "000" & (k_coin or p(11)) & k_hsr & '0' & k_adv & k_auto;
+  input1 <= (d_down or k_down) & (pulse or k_rev or p(4)) & (k_s1 or p(9)) & (k_s2 or p(10)) & (k_hyper or p(3)) & (k_bomb or p(2))
+            & (d_thrust or k_thrust or p(1)) & (j(4) or k_fire or p(0));
+  input2 <= "0000000" & (d_up or k_up);
 end architecture;
 
 ----------------------------------------------------------------------------------------------

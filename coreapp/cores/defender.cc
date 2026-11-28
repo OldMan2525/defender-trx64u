@@ -1,6 +1,7 @@
 // The Defender descriptor (Williams 1980, Dar's machine from MiSTer Arcade-Defender): one ROM image, one setting, two tasks; the hooks that drive the register
 // block of cores/defender/rtl/trx/def_regs.vhd.
 #include "hk_defaults.h"
+#include "pad.h"
 #include "ctx.h"
 #include "memops.h"
 #include "boot.h"
@@ -59,9 +60,19 @@ static const RomSpec roms[] = {
 // ---- settings --------------------------------------------------------------------------------------------------------------
 static const char *const flip_names[] = { "Off", "On" };
 static const RegBind flip_bind = { DEF_CFG, 0, 1, 0 };
+static const char *const padmap_names[] = { "Default", "Custom" };
 static const Setting settings[] = {
     { "Flip picture", flip_names, 2, 0, WHEN_LIVE, 0, &flip_bind },
+    { "Pad map",      padmap_names, 2, 0, WHEN_LIVE, "pad.set_map" },
 };
+
+// ---- USB pads (pad.h): two players, a 16 bit word each (DEF_PAD1 / DEF_PAD2), bit n = names[n]. The stick or D-pad's left/right thrust that way, and
+// reverse first (in pulses) when the ship faces the other way, as the C64 joystick (def_inputs). Default map: an Xbox-style pad's A fire, B smart bomb,
+// Y hyperspace, LB reverse, RB thrust, Start = start 1, Back = coin; start 2 has no default (Map buttons sets it).
+static const char *const pad_names[12] = { "Fire", "Thrust", "Smart bomb", "Hyperspace", "Reverse", "Up", "Down", "Left", "Right", "Start 1", "Start 2", "Coin" };
+static const uint8_t pad_def[12] = { PAD_D3_BOTTOM, PAD_D3_R, PAD_D3_RIGHT, PAD_D3_TOP, PAD_D3_L, PAD_SRC_UP, PAD_SRC_DOWN, PAD_SRC_LEFT, PAD_SRC_RIGHT,
+                                     PAD_D3_START, PAD_SRC_NONE, PAD_D3_SELECT };
+static const PadSpec pad_spec = { { DEF_PAD1, DEF_PAD2 }, 12, pad_names, pad_def };
 
 // ---- control ---------------------------------------------------------------------------------------------------------------
 static int def_init(CoreCtx *c, char *, int)
@@ -81,7 +92,11 @@ static int def_release(CoreCtx *c, char *, int)
 static const Task tasks[] = {
     { "Reset", "machine.cold_reset", 0, 0, true },
     { "Reload ROM, reset", "machine.reload_roms", 0, 0, true },
+    { "Map buttons, pad 1", "menu.pad_map_1", 0, 0, false, 0, 0, false, 0, "input" },
+    { "Map buttons, pad 2", "menu.pad_map_2", 0, 0, false, 0, 0, false, 0, "input" },
 };
+
+static const char *const caps[] = { "pad" };
 
 static const MemMap def_mem = { 0, 0, false, "Defender's memory is not reachable by the application (only the ROM download port)" };
 
@@ -101,25 +116,25 @@ const CoreDesc defender_desc = {
     "Defender Settings",
     1,
     roms, 1,
-    settings, 1,
-    tasks, 2,
+    settings, 2,
+    tasks, 4,
     0, 0,                                      // filetypes
     0, 0,                                      // media
     // 304 x 240 at scale 3 is 912 x 720, centred on 1920 x 1080; the buffers are the reset values of FB_BASE / FB_STRIDE
     { 304, 240, 3, 504, 180, DEF_FB_ADDR, DEF_FB_STRIDE_BYTES, 4, DEF_FB_LATEST, DEF_FRAME_SEQ, DEF_FB_BASE, DEF_FB_STRIDE },
     { DEF_STATUS, DEF_ST_HELD, 200 },
     def_init, def_release, 0, 20,
-    0, 0, false,                               // service_op, period, poll_when_frozen
+    "pad.poll", 16, false,                      // service_op, period, poll_when_frozen: the USB pads (pad.h)
     0, 0,                                      // needs_program, program_ext: the machine boots by itself
     defender_register,
-    0, 0,                                      // caps
+    caps, 1,
     false, false, 0, 0, 0, 0, 0, 0, 0,         // board_caps, id_shared, reset_writes, n, romset, window_media, sector_media, mouse, fbwin
     0, 0,                                      // type_op, run_op
     0, 0, 0, 0, 0,                             // cold_ram_bytes, cold_start, id_feat_reg, id_feat_mask, id_feat_val
     0, 0,                                      // menu_rec, menu_rec_n
     0,                                         // core_id
     0, 0,                                      // report_regs, n
-    0, false, 0, 0, false,                     // rawkeys, own_volume, pad, live_ms, menu_first
+    0, false, &pad_spec, 0, false,             // rawkeys, own_volume, pad, live_ms, menu_first
     0, 0,                                      // media_flush, media_pending
     0,                                         // mount_slots
     &hk_console,                               // T181: the game takes letters and digits, not CTRL (hk_defaults.h)
