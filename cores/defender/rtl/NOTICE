@@ -52,3 +52,10 @@ sha256 of the pristine upstream files and of the files here:
 Our files (GPL-3.0-or-later, this project): rtl/trx/def_core.vhd, def_glue.vhd, def_regs.vhd and def_pixw.vhd (the last
 two derived from cores/vc20/rtl/trx/vc20_regs.vhd and vc20_pixw.vhd), layer2_defender.v (generated from
 cores/vc20/layer2_vc20.v), app/, sim/.
+
+Licence position and provenance (added 2026-12-01; per-file details in /PROVENANCE.md, Dar's terms word for word in /DAR-NOTICE):
+- Copied from TRX64U-MultiCore (https://github.com/Jondalar/TRX64U-MultiCore, commit 07729bd583780d64f209d94b502e1a6ef45e1f17) by Alex Damhuis, GPL-3.0-or-later:
+  def_regs.vhd, def_pixw.vhd (derived from cores/vc20/rtl/trx) and layer2_defender.v (generated from cores/vc20/layer2_vc20.v).
+- This core is for non-commercial use, under the terms of Dar (darfpga) quoted in /DAR-NOTICE.
+- No ROM is in this repository, the CI artefacts or a .cor (tools/check_no_roms.sh checks it).
+Rights holders who see a problem with any part listed here: please contact us, and we remove the part concerned.

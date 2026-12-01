@@ -1,0 +1,24 @@
+# ROMs / MRAs / game data: never commit
+*.rom
+*.bin
+*.mra
+*.zip
+*.mif
+*.hex
+*.img
+cores/defender/roms/
+# build outputs
+*.bit
+*.dcp
+*.cor
+*.cfw
+*.jou
+*.log
+*.rpt
+.Xil/
+build_*/
+defender-synth-out/
+dist/
+*.ghw
+*.vcd
+work-obj*.cf
