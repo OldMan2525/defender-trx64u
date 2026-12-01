@@ -47,4 +47,11 @@ Written for this project: `rtl/trx/def_core.vhd`, `def_glue.vhd`, `app/`-side `c
 
 GPL-3.0-or-later for what we wrote and for the files adapted from the host project (`LICENSE`). Dar's files carry the terms in `DAR-NOTICE` instead
 (educational / non-commercial, no ROMs); mixing them with GPL-3 files is, strictly, a licence conflict that the host's author offers to resolve with a
-one-line permission for the files he wrote. TODO(user): ask Alex for that permission and add it here. Kent's CPU and PIA files are GPL.
+one-line permission for the files he wrote. He granted it; see "Permission from Alex Damhuis" below. Kent's CPU and PIA files are GPL.
+
+## Permission from Alex Damhuis (2026-12-01)
+
+Alex Damhuis, author of TRX64U-MultiCore, gave permission in writing (private channel, 2026-12-01) to use the
+files he wrote together with Dar's files under Dar's terms: "Makes sense. You have permission to use my code hereby."
+This covers only the files written by Alex. Third-party GPL files in this core keep their own licences, as in the
+MiSTer distribution of the same core.

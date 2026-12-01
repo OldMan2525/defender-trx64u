@@ -29,6 +29,5 @@ in [PROVENANCE.md](PROVENANCE.md). TODO(user): confirm the build steps and host 
 - Dar's machine files: the terms in [DAR-NOTICE](DAR-NOTICE), word for word from his file headers.
 - John E. Kent's CPU and PIA files: GNU GPL, as in their headers. Peter Wendrich's RAM files and MiSTer's CEGen keep their own notices.
 - Upstream URL, commit, per-file header terms, our changes and sha256 of the pristine files: [PROVENANCE.md](PROVENANCE.md) and `cores/defender/rtl/NOTICE`.
-- TODO(user): ask Alex for the one-line permission covering the host files under Dar's terms (GPL-3 files mixed with Dar's educational-only files).
 
 Rights holders who see a problem with any part listed here: please contact us, and we remove the part concerned.
