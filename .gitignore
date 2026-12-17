@@ -22,3 +22,4 @@ dist/
 *.ghw
 *.vcd
 work-obj*.cf
+__pycache__/

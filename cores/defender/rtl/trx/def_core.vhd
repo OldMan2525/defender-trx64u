@@ -61,7 +61,8 @@ entity def_core is
     e_rdy      : in  std_logic := '1';
     e_wdf_data : out std_logic_vector(127 downto 0);
     e_wdf_mask : out std_logic_vector(15 downto 0);
-    e_wdf_wren : out std_logic
+    e_wdf_wren : out std_logic;
+    v60        : out std_logic                      -- large core: the 60 Hz bit (VMODE b0, sys_clk), the idle raster's rate and the A/V port's standard (av_v60)
   );
 end entity;
 
@@ -70,10 +71,12 @@ architecture rtl of def_core is
   signal ctrl, ctrl_s1, ctrl_s2 : std_logic_vector(7 downto 0) := (others => '0');
   signal cfg, cfg_s1, cfg_s2    : std_logic_vector(7 downto 0) := (others => '0');
   signal wba, wba_s1, wba_s2    : std_logic_vector(7 downto 0) := (others => '0');
+  signal vmd                    : std_logic_vector(7 downto 0);
+  signal v60_s1, v60_s2         : std_logic := '1';   -- reset NTSC (as VMODE)
   signal pd1, pd1_s1, pd1_s2, pd2, pd2_s1, pd2_s2 : std_logic_vector(15 downto 0) := (others => '0');
   signal frame_tick             : std_logic := '0';
   signal vm_s1, vm_s2           : std_logic_vector(1 downto 0) := (others => '0');
-  attribute ASYNC_REG of ctrl_s1, ctrl_s2, cfg_s1, cfg_s2, wba_s1, wba_s2, vm_s1, vm_s2 : signal is "TRUE";
+  attribute ASYNC_REG of ctrl_s1, ctrl_s2, cfg_s1, cfg_s2, wba_s1, wba_s2, vm_s1, vm_s2, v60_s1, v60_s2 : signal is "TRUE";
   attribute ASYNC_REG of pd1_s1, pd1_s2, pd2_s1, pd2_s2 : signal is "TRUE";
 
   signal rst_m, rst_q           : std_logic := '1';
@@ -114,6 +117,7 @@ begin
       pd1_s1  <= pd1;  pd1_s2  <= pd1_s1;
       pd2_s1  <= pd2;  pd2_s2  <= pd2_s1;
       vm_s1   <= sysmode; vm_s2  <= vm_s1;
+      v60_s1  <= vmd(0);  v60_s2 <= v60_s1;
       rst_q  <= rst_m;
       hold_q <= halt_req or ctrl_s2(1);
       if rst_q = '0' then seen_run <= '1'; end if;
@@ -170,7 +174,10 @@ begin
     );
   colour <= vb & vg & vr;
 
-  video : entity work.def_video port map (clk => sys_clk, pix_color => pix_color, pix_x => pix_x, pix_y => pix_y);
+  -- the idle raster follows VMODE b0 (the app's Video system), NOT vmode_sys: picture_set_system does not move vmode_sys, and the host's A/V port and
+  -- menu overlay take their rate from this raster (rix-multicore-management notes/large-core-60hz-menu-recipe.md)
+  v60 <= v60_s2;
+  video : entity work.def_video port map (clk => sys_clk, v60 => v60_s2, pix_color => pix_color, pix_x => pix_x, pix_y => pix_y);
 
   -- the picture: the colour and blanks are registered on ce_f (clock_6 falling); ce_r samples them
   pixw : entity work.def_pixw
@@ -201,7 +208,7 @@ begin
               rdata => cw_rdata, ack => cw_ack, irq => cw_irq, build => build, ddr_cal => ddr_cal,
               px_we => px_we, px_re => px_re, px_rdata => px_rdata,
               ev_vsync => px_ev_vsync, ev_flip => px_ev_flip, ev_frame => ev_frame,
-              ctrl => ctrl, cfg => cfg, wbadd => wba, pad1 => pd1, pad2 => pd2, fb_base => fb_base, fb_stride => fb_stride,
+              ctrl => ctrl, cfg => cfg, wbadd => wba, vidmode => vmd, pad1 => pd1, pad2 => pd2, fb_base => fb_base, fb_stride => fb_stride,
               status => status, frames => std_logic_vector(frames),
               fb_latest => fb_latest, fb_seq => fb_seq, fb_over => fb_over);
 

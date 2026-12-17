@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate cores/defender/layer2_defender.v from cores/vc20/layer2_vc20.v (same port list as layer2.v).
 Usage: gen_layer2_defender.py <repo root>   (writes cores/defender/layer2_defender.v)
-Every edit must match exactly once; afterwards every output port must be driven exactly once."""
+Every edit must match exactly once; afterwards every output port must be driven exactly once.
+LARGE CORE (2026-12-17): no longer used; layer2_defender.v (+ av_v60, .v60) is edited by hand. Kept for reference (it predates the v0.3.3 paddle ports)."""
 import re, sys, os
 
 root = sys.argv[1]

@@ -55,8 +55,9 @@ begin
 end architecture;
 
 ----------------------------------------------------------------------------------------------
--- Video: the raster the host's vic_scaler locks to (as vc20_video / c264): 504 dots of 4 clocks,
--- 312 lines, colour 0, free running. The picture goes through def_pixw into the DDR2.
+-- Video: the raster the host's scaler and A/V port lock to, colour 0, free running; one dot = 4 sys_clk. Its rate follows v60 (VMODE b0, the app's
+-- Video system), not the System Mode (the large-core 60 Hz menu recipe): 60 Hz 501 x 263 dots (59.82 Hz, the line av_rgb makes for 60 Hz; fewer than
+-- 288 lines = 60 Hz, T259 D38), 50 Hz 504 x 312 (50.12 Hz). Counters are 10 bits (9 bits would truncate 500+). The picture goes through def_pixw.
 ----------------------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -65,6 +66,7 @@ use ieee.numeric_std.all;
 entity def_video is
   port (
     clk       : in  std_logic;
+    v60       : in  std_logic;
     pix_color : out std_logic_vector(3 downto 0);
     pix_x     : out std_logic_vector(9 downto 0);
     pix_y     : out std_logic_vector(8 downto 0)
@@ -73,17 +75,17 @@ end entity;
 
 architecture rtl of def_video is
   signal dph : unsigned(1 downto 0) := (others => '0');
-  signal dx  : unsigned(8 downto 0) := (others => '0');
-  signal dy  : unsigned(8 downto 0) := (others => '0');
+  signal dx  : unsigned(9 downto 0) := (others => '0');
+  signal dy  : unsigned(9 downto 0) := (others => '0');
 begin
   process (clk)
   begin
     if rising_edge(clk) then
       dph <= dph + 1;
       if dph = 3 then
-        if dx = 503 then
+        if (v60 = '1' and dx >= 500) or dx >= 503 then
           dx <= (others => '0');
-          if dy = 311 then dy <= (others => '0'); else dy <= dy + 1; end if;
+          if (v60 = '1' and dy >= 262) or dy >= 311 then dy <= (others => '0'); else dy <= dy + 1; end if;
         else
           dx <= dx + 1;
         end if;
@@ -91,8 +93,8 @@ begin
     end if;
   end process;
   pix_color <= x"0";
-  pix_x <= '0' & std_logic_vector(dx);
-  pix_y <= std_logic_vector(dy);
+  pix_x <= std_logic_vector(dx);
+  pix_y <= std_logic_vector(dy(8 downto 0));
 end architecture;
 
 ----------------------------------------------------------------------------------------------
