@@ -4,7 +4,7 @@ Williams Defender (1980) as a **large core** for the TRX64U-MultiCore host by Al
 [Arcade-Defender_MiSTer](https://github.com/MiSTer-devel/Arcade-Defender_MiSTer) (commit 041e62c). Core notes: [`cores/defender/README.md`](cores/defender/README.md).
 
 From host 0.3.3 Defender lives here again, as a large core with its own app (Jondalar/TRX64U-MultiCore#372); MultiCore's DFX Defender (0.3.0 to 0.3.3) is retired.
-**Status: experimental.** Hardware test log: TODO(user).
+**Status: experimental.** Tested on a C64U with host 0.3.3 (2026-12-17): picture, 60 Hz menu, sound and controls work.
 
 This core is for non-commercial use, under the terms of Dar (darfpga) quoted in DAR-NOTICE.
 
