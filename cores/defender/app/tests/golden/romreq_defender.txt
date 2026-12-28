@@ -1,0 +1,1 @@
+    { "Defender", "defender", "Defender", "defender.rom", { 36864, 0, 0 }, 1, 0 },

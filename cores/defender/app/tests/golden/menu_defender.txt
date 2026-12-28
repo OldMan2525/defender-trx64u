@@ -1,8 +1,8 @@
 core DEFN Defender
 area F1 Home
   tab 1 Home
-    task Reset (closes the menu)
-    task Reload ROM, reset (closes the menu)
+    fixed Reset
+    fixed Restart Core
 area F3 Library
   tab 1 Browse
     browser Browse
@@ -18,7 +18,6 @@ area F5 DEFENDER
 area F8 System (shifted)
   tab 1 System
     heading Actions
-    fixed Restart core
     fixed Return to host menu
     fixed Power cycle
     fixed Power off

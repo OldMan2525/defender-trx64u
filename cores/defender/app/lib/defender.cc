@@ -1,4 +1,4 @@
-// The Defender descriptor (Williams 1980, Dar's machine from MiSTer Arcade-Defender): one ROM image, three settings, four tasks, two USB pads; the hooks that drive the register
+// The Defender descriptor (Williams 1980, Dar's machine from MiSTer Arcade-Defender): one ROM image, three settings, two tasks, two USB pads; the hooks that drive the register
 // block of cores/defender/rtl/trx/def_regs.vhd. The data of the menu is cores/defender/app/desc.toml (test defender_descgen proves the record equal to the descriptor below).
 #include "hk_defaults.h"
 #include "pad.h"
@@ -106,8 +106,6 @@ static int def_release(CoreCtx *c, char *, int)
 }
 
 static const Task tasks[] = {
-    { "Reset", "machine.cold_reset", 0, 0, true },
-    { "Reload ROM, reset", "machine.reload_roms", 0, 0, true },
     { "Map buttons, pad 1", "menu.pad_map_1", 0, 0, false, 0, 0, false, 0, "input" },
     { "Map buttons, pad 2", "menu.pad_map_2", 0, 0, false, 0, 0, false, 0, "input" },
 };
@@ -135,7 +133,7 @@ const CoreDesc defender_desc = {
     1,
     roms, 1,
     settings, 3,
-    tasks, 4,
+    tasks, 2,
     0, 0,                                      // filetypes
     0, 0,                                      // media
     // 304 x 240 at scale 3 is 912 x 720, centred on 1920 x 1080; the buffers are the reset values of FB_BASE / FB_STRIDE

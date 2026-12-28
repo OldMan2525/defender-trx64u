@@ -1,5 +1,5 @@
 // T282: the Defender's descriptor against the code it describes. The numbers (ID, register offsets, status bit, buffer defaults, picture size) are read from
-// cores/defender/rtl/trx/def_regs.vhd and layer2_defender.v, the name from core.toml; a descriptor that disagrees with any of them fails. The start sequence (held, then released
+// cores/defender/rtl/trx/def_regs.vhd and layer2_defender.v, the name from mono/core.toml; a descriptor that disagrees with any of them fails. The start sequence (held, then released
 // last) and the ROM image's put_rom (the size check, the chunked write through WBADD, the read-back with the CMOS nibble) run against the register model.
 #include <fstream>
 #include <sstream>
@@ -29,7 +29,7 @@ int main()
 {
     const CoreDesc &d = defender_desc;
     std::string regs = slurp("cores/defender/rtl/trx/def_regs.vhd");
-    std::string toml = slurp("cores/defender/core.toml");
+    std::string toml = slurp("cores/defender/mono/core.toml");
     std::string pixw = slurp("cores/defender/rtl/trx/def_pixw.vhd");
     CHECK(!regs.empty() && !toml.empty() && !pixw.empty());
 
@@ -73,7 +73,7 @@ int main()
     CHECK_EQ(d.freeze.reg_status, DEF_STATUS); CHECK_EQ(d.freeze.mask, DEF_ST_HELD);
 
     // what the menu has: one ROM, three settings (large core: + Video system), four tasks, no file type, no medium, no program to choose
-    CHECK_EQ(d.nroms, 1); CHECK_EQ(d.nsettings, 3); CHECK_STR(d.settings[2].key, "Video system"); CHECK_STR(d.settings[2].apply, "defender.set_system"); CHECK_EQ(d.ntasks, 4); CHECK_EQ(d.nfiletypes, 0); CHECK_EQ(d.nmedia, 0);
+    CHECK_EQ(d.nroms, 1); CHECK_EQ(d.nsettings, 3); CHECK_STR(d.settings[2].key, "Video system"); CHECK_STR(d.settings[2].apply, "defender.set_system"); CHECK_EQ(d.ntasks, 2); CHECK_EQ(d.nfiletypes, 0); CHECK_EQ(d.nmedia, 0);
     CHECK_STR(d.roms[0].names[0], "defender.rom"); CHECK_EQ((int)d.roms[0].sizes[0], (int)DEF_ROM_BYTES); CHECK(d.roms[0].required);
     CHECK(!d.needs_program);
     CHECK(d.pad && d.pad->nbuttons == 12 && d.pad->reg[0] == DEF_PAD1 && d.pad->reg[1] == DEF_PAD2);

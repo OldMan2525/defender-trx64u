@@ -16,22 +16,19 @@ DEFD="desc_check.cc overlay.cc descrec.cc $DEF"
 defapp run defender test_defender.cc $DEF
 defapp run defender_memops test_memops.cc $SVC $DEFD
 RARGS="$T/bundles/desc_own.bin" defapp run defender_desc test_desc.cc $DEFD
-RARGS="$BUN/app" defapp run defender_descgen test_descgen.cc compiled_table.cc libfiles.cc libmenu.cc bundle.cc mediumwait.cc libload.cc libscan.cc instfiles.cc instcore.cc start.cc handover.cc $DEFD
+RARGS="$BUN/app" defapp run defender_descgen test_descgen.cc compiled_table.cc libfiles.cc libmenu.cc bundle.cc mediumwait.cc libload.cc screensvc.cc libscan.cc instfiles.cc instcore.cc start.cc handover.cc $DEFD
 defapp run defender_hotkeys test_hotkeys.cc $DEFD
 # every key of its menu against its golden (defender_keywalk: golden/keywalk_defender.txt, ids_defender.txt) and its declaration over the API (defender_uicover), TEST_APP_DEFENDER
 defapp run defender_keywalk test_keywalk.cc libfiles.cc instfiles.cc instcore.cc $DEFD
 defapp run defender_uicover test_uicover.cc uiapp.cc libfiles.cc $SVC $DEFD
-# Defender's row of the host's ROM table: gen_romreq built as Defender's app, its rows in the host's table
+# Defender's row of the ROM table, built from its descriptor. The host's own table (host/app/lib/romreq_table.inc) has no row of a core outside its tree (T315: the host reads the .cor's
+# description record), so the row is compared with this folder's golden/romreq_defender.txt (UPDATE_GOLDEN=1 writes it)
 t_romreq_defender() {
   local INC=("${INC_DEF[@]}") CORE_TESTS="$TESTS_DEF" APPLIB="$DEFLIB"
   build "$T/gen_romreq_def" "$TESTS_DEF/gen_romreq.cc" $DEFD
-  "$T/gen_romreq_def" > "$T/romreq_def.inc"
-  python3 -I - "$T/romreq_def.inc" "$HA/romreq_table.inc" <<'PY' || { echo "romreq_table.inc is stale: gen_romreq's rows of Defender's app are not (in this order) in host-app/software/hostapp/romreq_table.inc" >&2; exit 1; }
-import sys
-own = [l for l in open(sys.argv[1]) if not l.startswith("//")]
-host = iter(l for l in open(sys.argv[2]) if not l.startswith("//"))
-sys.exit(0 if all(any(h == r for h in host) for r in own) and own else 1)
-PY
+  "$T/gen_romreq_def" | { grep -v '^//' || true; } > "$T/romreq_def.inc"
+  [ -z "${UPDATE_GOLDEN:-}" ] || cp "$T/romreq_def.inc" "$TESTS_DEF/golden/romreq_defender.txt"
+  [ -s "$T/romreq_def.inc" ] && diff "$TESTS_DEF/golden/romreq_defender.txt" "$T/romreq_def.inc" || { echo "defender_romreq: the ROM row differs from golden/romreq_defender.txt" >&2; exit 1; }
   echo "test defender_romreq: PASS"
   return 0
 }

@@ -1,6 +1,6 @@
 # Defender (experimental port)
 
-Williams Defender (1980) for TRX64U-MultiCore, a layer-2 (DFX) core, ported by OldMan2525 (PR #210), in this repository since T282. The machine is Dar's from
+Williams Defender (1980) for TRX64U-MultiCore, a large core, ported by OldMan2525 (first as a DFX core, PR #210 and T282). The machine is Dar's from
 MiSTer Arcade-Defender (`rtl/src`, changes and licence terms in `rtl/NOTICE`); the glue is ours (`rtl/trx`).
 
 ## State
@@ -27,10 +27,6 @@ sent as repeated presses until the ship turns.
 | `rtl/src` | upstream, patched by `tools/patch_upstream.py` (exact-count edits) |
 | `rtl/trx` | `def_core` (top), `def_glue` (6 MHz enables, window, inputs, audio, idle raster), `def_regs`, `def_pixw` |
 | `layer2_defender.v` | generated from `cores/vc20/layer2_vc20.v` by `tools/gen_layer2_defender.py` |
-| `core_sources.tcl`, `synth_check.tcl` | Vivado recipe and the standalone OOC check |
+| `mono/` | the large-core build: `core.toml`, `build_mono.tcl`, `build.sh`, `host/` (made by `tools/gen_mono.py`) |
+| `synth_check.tcl` | the DFX core's standalone OOC check; does not run any more (its `core_sources.tcl` went with the DFX core) |
 | `app/` | the core's own SDK app (T282): `sdk.toml`, `gateware.toml` (TOML A), `desc.toml`, `lib/defender.cc`, `tests/` |
-
-## Synthesis check (VM)
-    cd ~/defender-trx64u
-    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v ~/defender-trx64u:/w -w /w/host vivado-env:2024.1 vivado -mode batch -nojournal -nolog -source /w/cores/defender/synth_check.tcl 2>&1 | grep -E "ERROR|CRITICAL|=== |Finished Synth"
-    rm -rf ~/defender-trx64u/defender-synth-out

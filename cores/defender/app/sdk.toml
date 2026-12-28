@@ -11,7 +11,7 @@ desc = "defender_desc"
 render = true
 toml_a = "gateware.toml"
 base_toml_a = "host.toml"
-base_blocks = ["cart_regs", "icap_id", "icap_data", "icap_enable", "icap_count", "partition", "audio_master"]
+base_blocks = ["cart_regs", "icap_id", "icap_data", "icap_enable", "icap_count", "audio_master"]
 
 # The core's own code: its descriptor and hooks (init, release, the ROM image's put_rom with read-back). Its files are in cores/defender/app/lib; hk_defaults.h is a copy of the shared app's
 # (every core holds its own copy, T239 D17). The units are the Defender's cases of the shared tests (TEST_APP_DEFENDER), by the step of the matrix.

@@ -19,6 +19,7 @@ cores/defender/roms/
 build_*/
 defender-synth-out/
 dist/
+v0310_out/
 *.ghw
 *.vcd
 work-obj*.cf

@@ -63,3 +63,7 @@ MiSTer distribution of the same core.
   (Alex's files, the host's terms; edits listed in `mono/host/FROM`); the 60 Hz menu change (VMODE register 0x0A3, `def_video` raster from it, `av_v60`,
   the app's "Video system" setting); `tools/register_defender.py`; `core.toml` and `core_sources.tcl` (DFX) removed.
 - The upstream machine files and their sha256 are unchanged from v0.2.0 (table above, `cores/defender/rtl/NOTICE`).
+
+## v0.3.10: MultiCore 0.3.10 (2026-12-26)
+- `cores/defender/mono/host/` now comes from the tag v0.3.7 of TRX64U-MultiCore (the same PET copy as in v0.3.3; 0.3.10 has no PET), and `bootrom_pkg.vhd` is that tag's
+  `host/bootrom_core_pkg.vhd` (blob 886c4cff07). The machine files (`rtl/src`) and the glue (`rtl/trx`) are unchanged.
