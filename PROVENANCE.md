@@ -67,3 +67,6 @@ MiSTer distribution of the same core.
 ## v0.3.10: MultiCore 0.3.10 (2026-12-26)
 - `cores/defender/mono/host/` now comes from the tag v0.3.7 of TRX64U-MultiCore (the same PET copy as in v0.3.3; 0.3.10 has no PET), and `bootrom_pkg.vhd` is that tag's
   `host/bootrom_core_pkg.vhd` (blob 886c4cff07). The machine files (`rtl/src`) and the glue (`rtl/trx`) are unchanged.
+
+## v0.4.0: MultiCore 0.4.0 (2026-12-30)
+- App on SDK 0.10.0, files for the XC7A50T and the XC7A100T. The machine files, the glue and the host copy are unchanged from v0.3.10.

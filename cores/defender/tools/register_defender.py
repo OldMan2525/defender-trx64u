@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Registers the Defender (a large core, overlay layout) in a TRX64U-MultiCore 0.3.10 tree (tag v0.3.10, 2395b4d8).
+"""Registers the Defender (a large core, overlay layout) in a TRX64U-MultiCore 0.4.0 tree (tag v0.4.0, bc311c3b).
 Run from the root of the tree the overlay was copied into:  python3 cores/defender/tools/register_defender.py
 One edit: host/layers.txt, section ignore: gets the line cores/defender (every tracked file of cores/ is in exactly one section, ci/layers_check.sh; a large
 core is in no layer key). Everything else MultiCore needs it finds by itself: mono/core.toml (lane large-defender), app/sdk.toml, app/tests/units.sh.
@@ -12,7 +12,7 @@ ME = "register_defender"
 LAYERS, LINE, ANCHOR = "host/layers.txt", "cores/defender", "\ncores/diag\n"
 
 if not os.path.isfile("tools/core_toml.py") or not os.path.isfile(LAYERS):
-    sys.exit("%s: run from the root of the TRX64U-MultiCore tree (v0.3.10)" % ME)
+    sys.exit("%s: run from the root of the TRX64U-MultiCore tree (v0.4.0)" % ME)
 if os.path.isdir("cores/pet") or os.path.exists("cores/defender/core.toml"):
     sys.exit("%s: this tree has cores/pet or cores/defender/core.toml: it is a MultiCore before 0.3.8" % ME)
 for p in ("cores/defender/mono/core.toml", "cores/defender/mono/build_mono.tcl", "cores/defender/mono/avid_pins.xdc", "cores/defender/mono/host/FROM",
