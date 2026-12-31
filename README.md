@@ -5,7 +5,7 @@ Williams Defender (1980) as a **large core** for the TRX64U-MultiCore host by Al
 
 From host 0.3.3 Defender lives here again, as a large core with its own app (Jondalar/TRX64U-MultiCore#372); MultiCore's DFX Defender (0.3.0 to 0.3.3) is retired.
 **Status: experimental.** Version 0.4.0 (MultiCore 0.4.0, SDK 0.10.0) runs on a C64 Ultimate (XC7A50T, 2026-12-30). Its bitstream is v0.3.10's, where
-picture, 60 Hz menu, sound, controls and both Core program settings were tested. The XC7A100T file has not been tested on hardware yet.
+picture, 60 Hz menu, sound, controls and both Core program settings were tested. The XC7A100T file runs on real hardware too (2026-12-31), the same as the other one.
 
 This core is for non-commercial use, under the terms of Dar (darfpga) quoted in DAR-NOTICE.
 
